@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🥕 1年生 定期試験（全11科目）逆算プランナー</title>
+  <style>
+    :root {
+      --bg-cream: #FCFDF9;
+      --bg-soft-green: #E9F5E9;
+      --bg-soft-orange: #FEF5E7;
+      --bg-soft-yellow: #FFF9DB;
+      --bg-exam-pink: #FADBD8;
+      --bg-rest-grey: #EBEDEF;
+      --green-dark: #2E5A27;
+      --green-main: #38761D;
+      --green-light: #6AA84F;
+      --orange-main: #E67E22;
+      --red-exam: #C0392B;
+      --text-main: #2E3B2B;
+      --text-muted: #6C7A68;
+      --border-soft: #DCE8D8;
+      --card-shadow: 0 3px 10px rgba(46, 90, 39, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 84px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #2E5A27 0%, #38761D 100%);
+      color: #fff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-11 {
+      background: #E67E22;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 8px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .summary-item .num {
+      font-size: 15px;
+      font-weight: 800;
+      display: block;
+      color: #FFF9DB;
+    }
+
+    .summary-item .lbl {
+      font-size: 10px;
+      opacity: 0.92;
+    }
+
+    /* Container */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Control Bar */
+    .control-card {
+      background: var(--bg-soft-green);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 135px;
+    }
+
+    .control-group label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .control-group input {
+      border: 1px solid #B7D1B0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text-main);
+      width: 100%;
+    }
+
+    /* Section Heading */
+    .section-banner {
+      background: var(--orange-main);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-banner.green {
+      background: var(--green-main);
+    }
+
+    /* Subject Card */
+    .subject-card {
+      background: #fff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .subject-card.prio-top {
+      border-left: 5px solid #E74C3C;
+    }
+    .subject-card.prio-mid {
+      border-left: 5px solid #E67E22;
+    }
+    .subject-card.prio-last {
+      border-left: 5px solid #38761D;
+    }
+
+    .subj-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .subj-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subj-num {
+      font-size: 11px;
+      background: var(--bg-soft-green);
+      color: var(--green-dark);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .days-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-soft-yellow);
+      color: #8A5A00;
+      white-space: nowrap;
+    }
+
+    .days-pill.urgent {
+      background: var(--bg-exam-pink);
+      color: var(--red-exam);
+    }
+
+    .days-pill.done {
+      background: var(--bg-rest-grey);
+      color: #7F8C8D;
+    }
+
+    .subj-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .field-box input,
+    .field-box select,
+    .field-box textarea {
+      width: 100%;
+      border: 1px solid #D5E2D1;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #FCFDF9;
+      color: var(--text-main);
+    }
+
+    .field-box textarea {
+      resize: vertical;
+      min-height: 44px;
+    }
+
+    .gakusapo-memo {
+      background: var(--bg-soft-orange);
+      border: 1px dashed #F0B27A;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+
+    .gakusapo-memo-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #BA4A00;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .gakusapo-memo textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4A2E16;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 38px;
+      padding: 0;
+    }
+
+    /* Filter chips for Schedule */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      border: 1px solid #B7D1B0;
+      background: #fff;
+      color: var(--green-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--green-main);
+      color: #fff;
+      border-color: var(--green-main);
+    }
+
+    /* Day Card */
+    .day-card {
+      background: #fff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 11px;
+      box-shadow: var(--card-shadow);
+      transition: opacity 0.2s;
+    }
+
+    .day-card.is-rest {
+      background: var(--bg-rest-grey);
+      border-color: #D5D8DC;
+      opacity: 0.78;
+    }
+
+    .day-card.is-exam {
+      background: #FFF6F5;
+      border: 2px solid #E6B0AA;
+    }
+
+    .day-card.is-cleared {
+      border-color: #52BE80;
+      background: #F4FBF6;
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .day-date-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .day-num-tag {
+      font-size: 11px;
+      background: var(--green-dark);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .dow-sat { color: #1F618D; }
+    .dow-sun { color: #C0392B; }
+
+    .countdown-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-soft-green);
+      color: var(--green-dark);
+      max-width: 62%;
+      text-align: right;
+    }
+
+    .countdown-badge.exam-alert {
+      background: var(--bg-exam-pink);
+      color: #922B21;
+    }
+
+    .day-controls {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 0.9fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .day-controls select {
+      width: 100%;
+      border: 1px solid #CEDCC9;
+      border-radius: 8px;
+      padding: 6px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .mission-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mission-row input {
+      width: 100%;
+      border: 1px solid #DCE8D8;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 13px;
+      background: rgba(255,255,255,0.9);
+      color: var(--text-main);
+    }
+
+    /* Tips Tab */
+    .tip-card {
+      background: #fff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .tip-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 15px;
+      color: var(--green-dark);
+    }
+
+    .step-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+    }
+
+    .step-list li {
+      margin-bottom: 6px;
+    }
+
+    .btn-action {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .btn-reset {
+      background: #E9F5E9;
+      color: var(--green-dark);
+      border: 1px solid #B7D1B0;
+    }
+
+    .btn-clear {
+      background: #FDEDEC;
+      color: #922B21;
+      border: 1px solid #F5B7B1;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid #DCE8D8;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 68px;
+      z-index: 200;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+
+    .nav-btn {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .nav-btn .ico {
+      font-size: 20px;
+    }
+
+    .nav-btn.active {
+      color: var(--green-main);
+      background: #F4FBF4;
+    }
+
+    .save-toast {
+      position: fixed;
+      bottom: 78px;
+      right: 14px;
+      background: rgba(46, 90, 39, 0.92);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+      z-index: 300;
+    }
+    .save-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <h1 class="app-title">🥕 1年生 定期試験逆算プランナー</h1>
+      <span class="badge-11">全11科目対応</span>
+    </div>
+    <div class="summary-strip">
+      <div class="summary-item">
+        <span class="num" id="stat-study-days">34日</span>
+        <span class="lbl">勉強できる日数</span>
+      </div>
+      <div class="summary-item">
+        <span class="num" id="stat-cleared">0 / 34日</span>
+        <span class="lbl">CLEAR達成数</span>
+      </div>
+      <div class="summary-item">
+        <span class="num" id="stat-next-exam">あと14日</span>
+        <span class="lbl">最初の試験まで</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: 全11科目 & 学サポ調べメモ -->
+    <section id="tab-subjects" class="tab-panel active">
+      <div class="control-card">
+        <div class="control-group">
+          <label>🌱 氏名（任意）</label>
+          <input type="text" id="user-name" placeholder="例：栄大 花子" />
+        </div>
+        <div class="control-group">
+          <label>📅 計画スタート日</label>
+          <input type="date" id="start-date" value="2026-12-07" />
+        </div>
+      </div>
+
+      <div class="section-banner">
+        <span>🌽 STEP 01｜全11科目の試験日＆学サポ攻略メモ</span>
+        <span style="font-size:11px;font-weight:600;">自動連動</span>
+      </div>
+
+      <div id="subjects-container"></div>
+    </section>
+
+    <!-- TAB 2: 39日間逆算スケジュール -->
+    <section id="tab-schedule" class="tab-panel">
+      <div class="section-banner green">
+        <span>🥬 STEP 02｜39日間 逆算スケジュール（12/7〜1/14）</span>
+      </div>
+
+      <div class="filter-row">
+        <button class="chip active" data-filter="all">すべて (39日)</button>
+        <button class="chip" data-filter="exam">🔥 試験日のみ</button>
+        <button class="chip" data-filter="todo">☐ 未達成のみ</button>
+        <button class="chip" data-filter="study">◎ 勉強日のみ</button>
+      </div>
+
+      <div id="schedule-container"></div>
+    </section>
+
+    <!-- TAB 3: コツ・サポセン予約 -->
+    <section id="tab-tips" class="tab-panel">
+      <div class="tip-card">
+        <h3>🐰 30分で完成！逆算計画の作り方3ステップ</h3>
+        <ol class="step-list">
+          <li><strong>STEP 01で試験日を確認：</strong> 全11科目の試験日を入れると、下のスケジュールに「🔥【試験】科目名」とカウントダウンが自動反映されます。</li>
+          <li><strong>バイト・お休みの日を先に「✕」にする：</strong> 元日（1/1）やバイトの日は最初に「✕ バイト(休)」を選んで除外！無理な計画を防ぎます。</li>
+          <li><strong>1回30〜45分のミニタスクを入れる：</strong> 「学サポ調べの攻略メモ」を見ながら、小テスト解き直しや赤シート暗記を1日1〜2個だけ配置しましょう。</li>
+        </ol>
+      </div>
+
+      <div class="tip-card" style="background:#FEF5E7;border-color:#F5CBA7;">
+        <h3>🥕 学習サポートセンター（PS個別相談）活用ガイド</h3>
+        <p style="font-size:13px;margin:0 0 8px 0;">
+          「11科目もあってどこから手をつければいいか分からない…」という人は、<strong>健康栄養の先輩（PS）と一緒に30分パズル感覚で計画を組むワーク</strong>がおすすめです！
+        </p>
+        <p style="font-size:12px;color:#7E5109;margin:0;">
+          ※ 友達同士での参加もOK！空きコマや授業帰りに窓口・TUまで気軽に声をかけてね✨
+        </p>
+      </div>
+
+      <div class="tip-card">
+        <h3>⚙️ データ管理</h3>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:0;">
+          入力内容はスマホのブラウザに自動保存されます。初期状態（12/7スタート・全11科目・学サポ調べメモ入り）に戻したい場合は下のボタンを押してください。
+        </p>
+        <button class="btn-action btn-reset" id="btn-restore-default">🔄 初期データ（全11科目・学サポメモ）に戻す</button>
+        <button class="btn-action btn-clear" id="btn-clear-tasks">🧹 毎日のタスク入力だけクリアする</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="save-toast" id="save-toast">✓ 自動保存しました</div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-subjects">
+      <span class="ico">🍅</span>
+      <span>11科目・メモ</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-schedule">
+      <span class="ico">🥬</span>
+      <span>逆算予定表</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-tips">
+      <span class="ico">🐰</span>
+      <span>コツ・相談</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "veggie_planner_11subj_v2";
+
+    const DEFAULT_SUBJECTS = [
+      {
+        id: "01",
+        icon: "🍅",
+        name: "生化学",
+        examDate: "2027-01-06",
+        priority: "🍅 最優先",
+        task: "まとめテストの解き直し＆代謝マップ確認",
+        memo: "まとめテストを中心に勉強"
+      },
+      {
+        id: "02",
+        icon: "🥕",
+        name: "解剖生理学",
+        examDate: "2027-01-07",
+        priority: "🍅 最優先",
+        task: "授業内小テスト解き直し（×は正文に直す）",
+        memo: "授業内小テストを何度も解き直す・×は正文に・オレンジペンを活用"
+      },
+      {
+        id: "03",
+        icon: "🥦",
+        name: "基礎栄養学Ⅱ",
+        examDate: "2027-01-08",
+        priority: "🍅 最優先",
+        task: "小テスト＆授業プリントの記述練習",
+        memo: "小テスト・授業プリントの記述問題を中心に"
+      },
+      {
+        id: "04",
+        icon: "🌽",
+        name: "食事摂取基準論",
+        examDate: "2027-01-06",
+        priority: "🌽 標準",
+        task: "まとめプリント＆授業プリントの指標整理",
+        memo: "まとめプリントを中心に！授業プリントもやる！"
+      },
+      {
+        id: "05",
+        icon: "🍆",
+        name: "食品衛生学",
+        examDate: "2026-12-21",
+        priority: "🌽 標準",
+        task: "エルキャンパスの小テスト反復演習",
+        memo: "エルキャンパスの小テストを中心にやる！"
+      },
+      {
+        id: "06",
+        icon: "🥬",
+        name: "食品学各論",
+        examDate: "2027-01-13",
+        priority: "🥬 直前暗記",
+        task: "小テスト演習＆授業プリントの内容理解",
+        memo: "小テストを中心に！授業プリントの理解も重要！"
+      },
+      {
+        id: "07",
+        icon: "🫑",
+        name: "公衆衛生学Ⅰ",
+        examDate: "2026-12-21",
+        priority: "🌽 標準",
+        task: "授業プリント穴埋めを赤シートで暗記",
+        memo: "先生の授業プリント、小テストを確認　先生の講義を聞き逃さず、授業の穴埋めしたところは赤シートでかくして覚えるとよいです！"
+      },
+      {
+        id: "08",
+        icon: "🧅",
+        name: "栄養教育論",
+        examDate: "2027-01-08",
+        priority: "🥬 直前暗記",
+        task: "授業プリント全復習＆赤シート穴埋め",
+        memo: "授業プリントを全復習・赤シートで穴あき部分を中心に！"
+      },
+      {
+        id: "09",
+        icon: "🍄",
+        name: "給食経営管理論",
+        examDate: "2027-01-14",
+        priority: "🥬 直前暗記",
+        task: "ノート書き出し＆オレンジペン・消えるマーカー暗記",
+        memo: "授業内容を振り返り・ノートに書きだす・オレンジペンや消えるマーカを活用"
+      },
+      {
+        id: "10",
+        icon: "🍳",
+        name: "調理実習Ⅱ",
+        examDate: "2027-01-14",
+        priority: "🥬 直前暗記",
+        task: "出題範囲の調理操作・ポイント確認",
+        memo: "出題範囲をしっかりと理解したうえで勉強する！"
+      },
+      {
+        id: "11",
+        icon: "🌿",
+        name: "細胞生物学",
+        examDate: "2026-12-22",
+        priority: "🥬 直前暗記",
+        task: "小テスト演習＆重要用語の意味説明",
+        memo: "小テストを中心に！用語の意味までしっかりと！"
+      }
+    ];
+
+    const TOTAL_DAYS = 39; // 2026-12-07 〜 2027-01-14
+    const DOW_JP = ["日", "月", "火", "水", "木", "金", "土"];
+
+    function parseLocalDate(str) {
+      if (!str) return null;
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateObj, days) {
+      const res = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      res.setDate(res.getDate() + days);
+      return res;
+    }
+
+    function diffDays(d1, d2) {
+      const utc1 = Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate());
+      const utc2 = Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate());
+      return Math.round((utc2 - utc1) / 86400000);
+    }
+
+    function createInitialState() {
+      const days = [];
+      const start = parseLocalDate("2026-12-07");
+      const examSet = new Set(DEFAULT_SUBJECTS.map(s => s.examDate));
+      const preExamSet = new Set(
+        DEFAULT_SUBJECTS.map(s => formatYMD(addDays(parseLocalDate(s.examDate), -1)))
+      );
+
+      for (let i = 0; i < TOTAL_DAYS; i++) {
+        const cur = addDays(start, i);
+        const ymd = formatYMD(cur);
+        const dow = cur.getDay();
+
+        let status = "◎ 勉強OK";
+        let duration = "60分";
+        let m1 = "";
+        let m2 = "";
+        let check = "☐";
+
+        if (i === 0) {
+          status = "◎ 勉強OK";
+          duration = "45分";
+          m1 = "【例】食品衛生学：エルキャンパス小テスト1周";
+          m2 = "まずは机に座れたら100点！";
+        } else if (i === 1) {
+          status = "✕ バイト(休)";
+          duration = "0分";
+          m1 = "――― バイトのためお休み（無理しない！） ―――";
+          check = "－ お休み";
+        } else if (i === 2) {
+          status = "◎ 勉強OK";
+          duration = "60分";
+          m1 = "【例】公衆衛生学Ⅰ：授業プリント穴埋め確認";
+          m2 = "【例】細胞生物学：小テスト用語チェック";
+        } else if (examSet.has(ymd)) {
+          status = "🔥 試験当日";
+          duration = "60分";
+          m1 = "試験本番！直前まで小テスト・赤シート見直し";
+        } else if (preExamSet.has(ymd)) {
+          status = "◎ 試験前日";
+          duration = "2.5時間";
+          m1 = "明日の試験科目の小テスト＆プリント総仕上げ";
+        } else if (ymd === "2027-01-01") {
+          status = "✕ 予定あり(休)";
+          duration = "0分";
+          m1 = "――― 元日のためお休み（リフレッシュ！） ―――";
+          check = "－ お休み";
+        } else if (["2026-12-31", "2027-01-02", "2027-01-03"].includes(ymd)) {
+          status = "△ 少しだけ";
+          duration = "30分";
+          m1 = "年末年始：小テスト1回分だけ軽く復習";
+        } else if (dow === 0 || dow === 6) {
+          status = "◎ 週末集中";
+          duration = "2時間";
+        }
+
+        days.push({
+          dayIndex: i,
+          status,
+          duration,
+          m1,
+          m2,
+          check
+        });
+      }
+
+      return {
+        userName: "",
+        startDate: "2026-12-07",
+        subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+        days
+      };
+    }
+
+    let state = loadState();
+    let currentFilter = "all";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.subjects) && parsed.subjects.length === 11 && Array.isArray(parsed.days)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    let toastTimer = null;
+    function saveState(showToast = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateSummary();
+      if (showToast) {
+        const t = document.getElementById("save-toast");
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 1300);
+      }
+    }
+
+    function updateSummary() {
+      const studyDays = state.days.filter(d => !d.status.startsWith("✕")).length;
+      const clearedDays = state.days.filter(d => d.check.startsWith("☑")).length;
+      document.getElementById("stat-study-days").textContent = `${studyDays}日`;
+      document.getElementById("stat-cleared").textContent = `${clearedDays} / ${studyDays}日`;
+
+      const start = parseLocalDate(state.startDate) || parseLocalDate("2026-12-07");
+      const futureExams = state.subjects
+        .map(s => parseLocalDate(s.examDate))
+        .filter(d => d && diffDays(start, d) >= 0)
+        .sort((a, b) => a - b);
+
+      if (futureExams.length > 0) {
+        const rem = diffDays(start, futureExams[0]);
+        document.getElementById("stat-next-exam").textContent = rem === 0 ? "今日！" : `あと${rem}日`;
+      } else {
+        document.getElementById("stat-next-exam").textContent = "完了！";
+      }
+    }
+
+    function renderSubjects() {
+      const container = document.getElementById("subjects-container");
+      container.innerHTML = "";
+      const start = parseLocalDate(state.startDate) || parseLocalDate("2026-12-07");
+
+      state.subjects.forEach((subj, idx) => {
+        const examD = parseLocalDate(subj.examDate);
+        let pillText = "日付未設定";
+        let pillClass = "days-pill";
+        if (examD) {
+          const d = diffDays(start, examD);
+          if (d < 0) {
+            pillText = "終了";
+            pillClass += " done";
+          } else if (d === 0) {
+            pillText = "🔥 スタート当日";
+            pillClass += " urgent";
+          } else {
+            pillText = `あと ${d} 日`;
+            if (d <= 14) pillClass += " urgent";
+          }
+        }
+
+        const prioClass =
+          subj.priority.includes("最優先") ? "prio-top" :
+          subj.priority.includes("標準") ? "prio-mid" : "prio-last";
+
+        const card = document.createElement("div");
+        card.className = `subject-card ${prioClass}`;
+        card.innerHTML = `
+          <div class="subj-header">
+            <div class="subj-name">
+              <span class="subj-num">${subj.id}</span>
+              <span>${subj.icon} ${subj.name}</span>
+            </div>
+            <span class="${pillClass}">${pillText}</span>
+          </div>
+          <div class="subj-grid">
+            <div class="field-box">
+              <label>📅 試験日</label>
+              <input type="date" value="${subj.examDate}" data-idx="${idx}" data-field="examDate" />
+            </div>
+            <div class="field-box">
+              <label>🔥 優先度</label>
+              <select data-idx="${idx}" data-field="priority">
+                <option value="🍅 最優先" ${subj.priority === "🍅 最優先" ? "selected" : ""}>🍅 最優先</option>
+                <option value="🌽 標準" ${subj.priority === "🌽 標準" ? "selected" : ""}>🌽 標準</option>
+                <option value="🥬 直前暗記" ${subj.priority === "🥬 直前暗記" ? "selected" : ""}>🥬 直前暗記</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-box">
+            <label>✏️ 具体的なやること（30〜45分サイズに小分け）</label>
+            <input type="text" value="${escapeHtml(subj.task)}" data-idx="${idx}" data-field="task" placeholder="例：小テスト解き直し" />
+          </div>
+          <div class="gakusapo-memo">
+            <div class="gakusapo-memo-title">💡 過去問・シラバス攻略メモ（学サポ調べ）</div>
+            <textarea data-idx="${idx}" data-field="memo">${escapeHtml(subj.memo)}</textarea>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("input, select, textarea").forEach(el => {
+        el.addEventListener("change", (e) => {
+          const i = Number(e.target.dataset.idx);
+          const f = e.target.dataset.field;
+          state.subjects[i][f] = e.target.value;
+          saveState();
+          renderSubjects();
+          renderSchedule();
+        });
+      });
+    }
+
+    function getDayStatusInfo(curDate) {
+      const ymd = formatYMD(curDate);
+      const todayExams = state.subjects.filter(s => s.examDate === ymd);
+      if (todayExams.length > 0) {
+        const names = todayExams.map(s => s.name).join("・");
+        return {
+          isExam: true,
+          text: `🔥【試験】${names}`
+        };
+      }
+
+      const future = state.subjects
+        .map(s => parseLocalDate(s.examDate))
+        .filter(d => d && diffDays(curDate, d) > 0)
+        .sort((a, b) => a - b);
+
+      if (future.length > 0) {
+        const diff = diffDays(curDate, future[0]);
+        return {
+          isExam: false,
+          text: `次の試験まであと ${diff} 日`
+        };
+      }
+      return {
+        isExam: false,
+        text: "🎉 全試験終了！"
+      };
+    }
+
+    function renderSchedule() {
+      const container = document.getElementById("schedule-container");
+      container.innerHTML = "";
+      const start = parseLocalDate(state.startDate) || parseLocalDate("2026-12-07");
+
+      state.days.forEach((dayObj, idx) => {
+        const curDate = addDays(start, idx);
+        const m = curDate.getMonth() + 1;
+        const d = curDate.getDate();
+        const dowIdx = curDate.getDay();
+        const dowStr = DOW_JP[dowIdx];
+        const dowClass = dowIdx === 6 ? "dow-sat" : dowIdx === 0 ? "dow-sun" : "";
+
+        const info = getDayStatusInfo(curDate);
+        const isRest = dayObj.status.startsWith("✕");
+        const isCleared = dayObj.check.startsWith("☑");
+
+        // Filter logic
+        if (currentFilter === "exam" && !info.isExam) return;
+        if (currentFilter === "todo" && (isRest || isCleared)) return;
+        if (currentFilter === "study" && isRest) return;
+
+        const card = document.createElement("div");
+        card.className = `day-card ${isRest ? "is-rest" : ""} ${info.isExam ? "is-exam" : ""} ${isCleared ? "is-cleared" : ""}`;
+
+        const statusOpts = ["◎ 勉強OK", "△ 少しだけ", "✕ バイト(休)", "✕ 予定あり(休)", "◎ 週末集中", "◎ 試験前日", "🔥 試験当日", "◎ 予備日"];
+        const timeOpts = ["0分", "15分", "30分", "45分", "60分", "90分", "2時間", "2.5時間", "3時間"];
+        const checkOpts = ["☐", "☑ CLEAR!", "△ 半分", "－ お休み"];
+
+        card.innerHTML = `
+          <div class="day-top">
+            <div class="day-date-badge">
+              <span class="day-num-tag">Day ${idx + 1}</span>
+              <span>${m}/${d} <span class="${dowClass}">(${dowStr})</span></span>
+            </div>
+            <span class="countdown-badge ${info.isExam ? "exam-alert" : ""}">${info.text}</span>
+          </div>
+          <div class="day-controls">
+            <select data-idx="${idx}" data-field="status">
+              ${statusOpts.map(o => `<option value="${o}" ${dayObj.status === o ? "selected" : ""}>${o}</option>`).join("")}
+            </select>
+            <select data-idx="${idx}" data-field="duration">
+              ${timeOpts.map(o => `<option value="${o}" ${dayObj.duration === o ? "selected" : ""}>⏱ ${o}</option>`).join("")}
+            </select>
+            <select data-idx="${idx}" data-field="check">
+              ${checkOpts.map(o => `<option value="${o}" ${dayObj.check === o ? "selected" : ""}>${o}</option>`).join("")}
+            </select>
+          </div>
+          <div class="mission-box">
+            <div class="mission-row">
+              <input type="text" value="${escapeHtml(dayObj.m1)}" data-idx="${idx}" data-field="m1" placeholder="🥕 メイン（30〜45分）：科目とやること" />
+            </div>
+            <div class="mission-row">
+              <input type="text" value="${escapeHtml(dayObj.m2)}" data-idx="${idx}" data-field="m2" placeholder="🥦 サブ・メモ（15〜30分）" />
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("select, input").forEach(el => {
+        el.addEventListener("change", (e) => {
+          const i = Number(e.target.dataset.idx);
+          const f = e.target.dataset.field;
+          state.days[i][f] = e.target.value;
+          if (f === "status" && e.target.value.startsWith("✕")) {
+            state.days[i].duration = "0分";
+            state.days[i].check = "－ お休み";
+          }
+          saveState();
+          renderSchedule();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Event bindings
+    document.getElementById("user-name").value = state.userName || "";
+    document.getElementById("start-date").value = state.startDate || "2026-12-07";
+
+    document.getElementById("user-name").addEventListener("input", (e) => {
+      state.userName = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("start-date").addEventListener("change", (e) => {
+      if (!e.target.value) return;
+      state.startDate = e.target.value;
+      saveState();
+      renderSubjects();
+      renderSchedule();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentFilter = chip.dataset.filter;
+        renderSchedule();
+      });
+    });
+
+    document.getElementById("btn-restore-default").addEventListener("click", () => {
+      if (confirm("初期データ（2026/12/7スタート・全11科目・学サポ調べメモ入り）に戻しますか？")) {
+        state = createInitialState();
+        document.getElementById("user-name").value = "";
+        document.getElementById("start-date").value = state.startDate;
+        saveState();
+        renderSubjects();
+        renderSchedule();
+      }
+    });
+
+    document.getElementById("btn-clear-tasks").addEventListener("click", () => {
+      if (confirm("39日間のタスク入力欄とチェックだけをクリアしますか？（11科目の試験日と学サポメモは残ります）")) {
+        state.days.forEach(d => {
+          if (!d.status.startsWith("✕")) {
+            d.m1 = "";
+            d.m2 = "";
+            d.check = "☐";
+          }
+        });
+        saveState();
+        renderSchedule();
+      }
+    });
+
+    // Init
+    updateSummary();
+    renderSubjects();
+    renderSchedule();
+  </script>
+</body>
+</html>
